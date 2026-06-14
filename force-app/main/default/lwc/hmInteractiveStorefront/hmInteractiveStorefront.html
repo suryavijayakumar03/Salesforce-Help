@@ -1,0 +1,216 @@
+<template>
+    <section class="page-shell">
+        <header class="top-bar">
+            <div class="brand-wrap">
+                <img class="brand-logo" src={logoUrl} alt="H&M brand logo" />
+                <p class="brand">HM Studio</p>
+                <h1>Interactive Fashion Storefront</h1>
+            </div>
+            <div class="top-actions">
+                <lightning-button label="Continue Shopping" variant="neutral" onclick={goToBrowse}></lightning-button>
+                <lightning-button
+                    label="Sample Confirmation"
+                    variant="neutral"
+                    onclick={viewSampleConfirmation}
+                ></lightning-button>
+                <lightning-button
+                    label="Cart"
+                    variant="brand"
+                    onclick={goToCart}
+                    disabled={isSuccessStep}
+                ></lightning-button>
+                <span class="cart-pill">Items: {cartCount}</span>
+            </div>
+        </header>
+
+        <nav class="stepper" aria-label="Checkout progress">
+            <span class={browseStepClass}>1. Shop</span>
+            <span class={cartStepClass}>2. Cart</span>
+            <span class={paymentStepClass}>3. Payment</span>
+            <span class={successStepClass}>4. Confirmed</span>
+        </nav>
+
+        <template lwc:if={isBrowseStep}>
+            <section class="shop-panel">
+                <div class="search-row">
+                    <lightning-input
+                        type="search"
+                        label="Find products"
+                        value={searchTerm}
+                        onchange={handleSearchChange}
+                        placeholder="Search by style, category, or color"
+                    ></lightning-input>
+                </div>
+
+                <template lwc:if={noProductsFound}>
+                    <p class="empty-copy">No products match your search.</p>
+                </template>
+
+                <div class="grid">
+                    <template for:each={filteredProducts} for:item="product">
+                        <article key={product.id} class="product-card">
+                            <img class="product-image" src={product.imageUrl} alt={product.name} loading="lazy" />
+                            <div class="product-content">
+                                <p class="category">{product.category}</p>
+                                <h2>{product.name}</h2>
+                                <p class="meta">Color: {product.color}</p>
+                                <p class="meta">Sizes: {product.sizes}</p>
+                                <p class="price">{product.formattedPrice}</p>
+                                <lightning-button
+                                    data-id={product.id}
+                                    label="Add to Cart"
+                                    variant="brand"
+                                    onclick={handleAddToCart}
+                                ></lightning-button>
+                            </div>
+                        </article>
+                    </template>
+                </div>
+            </section>
+        </template>
+
+        <template lwc:if={isCartStep}>
+            <section class="cart-panel">
+                <h2>Cart Summary</h2>
+                <template lwc:if={hasItemsInCart}>
+                    <div class="cart-list">
+                        <template for:each={cartItems} for:item="item">
+                            <article key={item.id} class="cart-item">
+                                <div>
+                                    <p class="category">{item.category}</p>
+                                    <h3>{item.name}</h3>
+                                    <p class="meta">Size: {item.selectedSize}</p>
+                                    <p class="meta">Line Total: {item.lineTotal}</p>
+                                </div>
+                                <div class="cart-controls">
+                                    <lightning-button-icon
+                                        icon-name="utility:dash"
+                                        alternative-text="Decrease quantity"
+                                        title="Decrease quantity"
+                                        data-id={item.id}
+                                        onclick={handleDecreaseQuantity}
+                                    ></lightning-button-icon>
+                                    <span>{item.quantity}</span>
+                                    <lightning-button-icon
+                                        icon-name="utility:add"
+                                        alternative-text="Increase quantity"
+                                        title="Increase quantity"
+                                        data-id={item.id}
+                                        onclick={handleIncreaseQuantity}
+                                    ></lightning-button-icon>
+                                    <lightning-button
+                                        label="Remove"
+                                        variant="destructive-text"
+                                        data-id={item.id}
+                                        onclick={handleRemoveItem}
+                                    ></lightning-button>
+                                </div>
+                            </article>
+                        </template>
+                    </div>
+
+                    <div class="summary-box">
+                        <p><span>Subtotal</span><strong>{subtotalLabel}</strong></p>
+                        <p><span>Shipping</span><strong>{shippingLabel}</strong></p>
+                        <p><span>Tax (5%)</span><strong>{taxLabel}</strong></p>
+                        <p class="grand-total"><span>Total</span><strong>{grandTotalLabel}</strong></p>
+                        <lightning-button
+                            label="Proceed to Payment"
+                            variant="brand"
+                            onclick={goToPayment}
+                            disabled={isProceedDisabled}
+                        ></lightning-button>
+                    </div>
+                </template>
+
+                <template lwc:else>
+                    <p class="empty-copy">Your cart is empty. Add products to continue.</p>
+                </template>
+            </section>
+        </template>
+
+        <template lwc:if={isPaymentStep}>
+            <section class="payment-panel">
+                <h2>Payment & Delivery</h2>
+                <div class="form-grid">
+                    <lightning-input
+                        name="fullName"
+                        label="Full Name"
+                        value={checkout.fullName}
+                        onchange={handleCheckoutChange}
+                        message-when-value-missing={fullNameError}
+                    ></lightning-input>
+                    <lightning-input
+                        name="email"
+                        type="email"
+                        label="Email"
+                        value={checkout.email}
+                        onchange={handleCheckoutChange}
+                        message-when-bad-input={emailError}
+                    ></lightning-input>
+                    <lightning-input
+                        name="phone"
+                        type="tel"
+                        label="Phone"
+                        value={checkout.phone}
+                        onchange={handleCheckoutChange}
+                    ></lightning-input>
+                    <lightning-input
+                        name="postalCode"
+                        label="Postal Code"
+                        value={checkout.postalCode}
+                        onchange={handleCheckoutChange}
+                    ></lightning-input>
+                    <lightning-input
+                        class="full-width"
+                        name="address"
+                        label="Address"
+                        value={checkout.address}
+                        onchange={handleCheckoutChange}
+                    ></lightning-input>
+                    <lightning-input
+                        name="city"
+                        label="City"
+                        value={checkout.city}
+                        onchange={handleCheckoutChange}
+                    ></lightning-input>
+                    <lightning-combobox
+                        name="paymentMethod"
+                        label="Payment Method"
+                        value={checkout.paymentMethod}
+                        options={paymentMethods}
+                        onchange={handleCheckoutChange}
+                    ></lightning-combobox>
+                </div>
+                <div class="summary-box">
+                    <p><span>Payable Amount</span><strong>{grandTotalLabel}</strong></p>
+                    <p class="meta">Payment Method: {checkout.paymentMethod}</p>
+                    <lightning-button label="Place Order" variant="brand" onclick={placeOrder}></lightning-button>
+                </div>
+            </section>
+        </template>
+
+        <template lwc:if={isSuccessStep}>
+            <section class="success-panel">
+                <h2>Order Confirmed</h2>
+                <p>
+                    Your order <strong>{placedOrderId}</strong> has been placed successfully. A confirmation email
+                    will be sent shortly.
+                </p>
+                <div class="confirmation-card">
+                    <p><span>Customer</span><strong>{confirmationName}</strong></p>
+                    <p><span>Email</span><strong>{confirmationEmail}</strong></p>
+                    <p><span>Phone</span><strong>{confirmationPhone}</strong></p>
+                    <p><span>Delivery Address</span><strong>{confirmationAddress}</strong></p>
+                    <p><span>Payment</span><strong>{confirmationPayment}</strong></p>
+                    <p><span>Total Paid</span><strong>{grandTotalLabel}</strong></p>
+                </div>
+                <lightning-button
+                    label="Start New Order"
+                    variant="brand-outline"
+                    onclick={startNewOrder}
+                ></lightning-button>
+            </section>
+        </template>
+    </section>
+</template>

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — NexaHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    /* Mobile sidebar toggle */
+    .mobile-sidebar-toggle {
+      display: none; position: fixed; bottom: 24px; right: 24px; z-index: 500;
+      width: 52px; height: 52px; border-radius: 50%;
+      background: var(--c-primary); color: white; border: none;
+      font-size: 1.4rem; box-shadow: var(--shadow-lg);
+    }
+    @media(max-width:1024px) { .mobile-sidebar-toggle { display: grid; place-items: center; } }
+
+    /* Sidebar on mobile */
+    .sidebar.mobile-open { display: block !important; z-index: 900; }
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 800; }
+    .sidebar-backdrop.active { display: block; }
+
+    /* Product checkboxes in enquiry form */
+    .enquiry-product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-bottom: 20px; }
+    .product-checkbox {
+      display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+      border: 1.5px solid var(--c-gray-200); border-radius: 10px; cursor: pointer;
+      font-size: .875rem; font-weight: 500; color: var(--c-gray-700);
+      transition: all var(--transition); user-select: none;
+    }
+    .product-checkbox:hover { border-color: var(--c-primary); color: var(--c-dark); }
+    .product-checkbox.checked { border-color: var(--c-primary); background: var(--c-primary-light); color: var(--c-primary-dark); }
+    .check-icon { width: 18px; height: 18px; border: 1.5px solid currentColor; border-radius: 4px; display: grid; place-items: center; font-size: .7rem; flex-shrink: 0; }
+    .product-checkbox.checked .check-icon { background: var(--c-primary); border-color: var(--c-primary); color: white; }
+
+    /* Bank info display */
+    .bank-info-grid { display: grid; gap: 0; }
+    .bank-info-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--c-gray-100); font-size: .9rem; }
+    .bank-info-row:last-child { border-bottom: none; }
+    .bank-info-row span { color: var(--c-gray-500); }
+    .bank-info-row strong { color: var(--c-dark); }
+
+    /* Overview cards */
+    .welcome-banner {
+      background: linear-gradient(135deg, #1e3a5f, #1a56db);
+      border-radius: var(--radius-lg); padding: 28px 32px; color: white; margin-bottom: 28px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .welcome-banner h3 { color: white; margin-bottom: 4px; }
+    .welcome-banner p  { color: #93c5fd; font-size: .9rem; }
+    .welcome-banner .btn-sm { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.25); color: white; }
+    .welcome-banner .btn-sm:hover { background: rgba(255,255,255,0.25); }
+
+    /* Quick actions */
+    .quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 32px; }
+    .quick-action {
+      background: white; border: 1px solid var(--c-gray-100); border-radius: var(--radius);
+      padding: 20px; cursor: pointer; transition: all var(--transition); text-align: center;
+    }
+    .quick-action:hover { border-color: var(--c-primary); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .quick-action .qa-icon { font-size: 1.6rem; margin-bottom: 10px; }
+    .quick-action .qa-title { font-weight: 600; font-size: .875rem; }
+    .quick-action .qa-desc  { font-size: .78rem; color: var(--c-gray-500); margin-top: 4px; }
+
+    /* Tab transitions */
+    .tab-panel { animation: fadeIn .18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Section titles inside tabs */
+    .tab-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 4px; }
+    .tab-subtitle { color: var(--c-gray-500); font-size: .875rem; margin-bottom: 24px; }
+    .tab-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+
+    /* Form sections */
+    .form-section { background: white; border-radius: var(--radius-lg); border: 1px solid var(--c-gray-100); padding: 28px; margin-bottom: 20px; }
+    .form-section-title { font-size: 1rem; font-weight: 700; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--c-gray-100); display: flex; align-items: center; gap: 10px; }
+  </style>
+</head>
+<body>
+
+<!-- ── Navigation ─────────────────────────────────────────────────────────── -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo"><div class="logo-icon">N</div>NexaHub</a>
+    <div class="nav-links">
+      <a href="/products">Products</a>
+    </div>
+    <div class="nav-cta">
+      <span class="text-sm text-muted" style="padding:0 8px">
+        Hi, <strong data-user-name></strong>
+      </span>
+      <button onclick="logout()" class="btn btn-ghost btn-sm">Sign Out</button>
+    </div>
+    <button class="nav-toggle"><span></span><span></span><span></span></button>
+  </div>
+  <div class="nav-mobile">
+    <a href="/">Home</a><a href="/products">Products</a>
+    <a href="#" onclick="logout();return false">Sign Out</a>
+  </div>
+</nav>
+
+<!-- ── Sidebar backdrop (mobile) ──────────────────────────────────────────── -->
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeMobileSidebar()"></div>
+
+<!-- ── Sidebar ─────────────────────────────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-user">
+    <div class="avatar sidebar-avatar">?</div>
+    <div class="sidebar-user-info">
+      <div class="name sidebar-name">Loading…</div>
+      <div class="email sidebar-email"></div>
+    </div>
+  </div>
+
+  <p class="sidebar-section">Menu</p>
+  <ul class="sidebar-nav">
+    <li><a href="#" data-tab="overview" class="active"><span class="icon">🏠</span> Overview</a></li>
+    <li><a href="#" data-tab="enquire"><span class="icon">✉️</span> New Enquiry</a></li>
+    <li><a href="#" data-tab="orders"><span class="icon">📋</span> Order History</a></li>
+  </ul>
+
+  <p class="sidebar-section">Account</p>
+  <ul class="sidebar-nav">
+    <li><a href="#" data-tab="bank"><span class="icon">🏦</span> Bank Information</a></li>
+    <li><a href="#" data-tab="profile"><span class="icon">👤</span> My Profile</a></li>
+    <li><a href="#" data-tab="password"><span class="icon">🔑</span> Change Password</a></li>
+  </ul>
+
+  <div style="margin-top:auto;padding-top:24px;border-top:1px solid rgba(255,255,255,0.06);margin-top:40px">
+    <a href="/products" class="btn btn-primary btn-full btn-sm" style="margin-bottom:10px;justify-content:center">
+      + Browse Products
+    </a>
+    <button onclick="logout()" class="btn btn-ghost btn-full btn-sm" style="color:#94a3b8;justify-content:center">
+      Sign Out
+    </button>
+  </div>
+</aside>
+
+<!-- ── Main Content ────────────────────────────────────────────────────────── -->
+<main class="dashboard-main">
+
+  <!-- ═══ OVERVIEW ═══════════════════════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-overview">
+    <div class="welcome-banner">
+      <div>
+        <h3>Welcome back, <span data-user-name>there</span>! 👋</h3>
+        <p>Here's a snapshot of your account activity.</p>
+      </div>
+      <a href="#" data-tab-link="enquire" class="btn btn-sm">+ New Enquiry</a>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="icon-wrap blue">📋</div>
+        <div class="label">Total Enquiries</div>
+        <div class="value" id="statOrders">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon-wrap green">⚡</div>
+        <div class="label">In Salesforce</div>
+        <div class="value" id="statSF">—</div>
+        <div class="sub">Leads created</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon-wrap purple">⏳</div>
+        <div class="label">Pending</div>
+        <div class="value" id="statPending">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon-wrap orange">👤</div>
+        <div class="label">Account Name</div>
+        <div class="value" style="font-size:1rem" id="statUser">—</div>
+      </div>
+    </div>
+
+    <div class="quick-actions">
+      <div class="quick-action" onclick="switchTab('enquire')">
+        <div class="qa-icon">✉️</div>
+        <div class="qa-title">New Enquiry</div>
+        <div class="qa-desc">Submit products to Salesforce</div>
+      </div>
+      <div class="quick-action" onclick="switchTab('orders')">
+        <div class="qa-icon">📋</div>
+        <div class="qa-title">Order History</div>
+        <div class="qa-desc">View all past enquiries</div>
+      </div>
+      <div class="quick-action" onclick="switchTab('bank')">
+        <div class="qa-icon">🏦</div>
+        <div class="qa-title">Bank Info</div>
+        <div class="qa-desc">Manage billing details</div>
+      </div>
+      <div class="quick-action" onclick="switchTab('profile')">
+        <div class="qa-icon">👤</div>
+        <div class="qa-title">Edit Profile</div>
+        <div class="qa-desc">Update your details</div>
+      </div>
+    </div>
+
+    <!-- Recent orders -->
+    <div class="card">
+      <div class="card-header">
+        <h3 style="font-size:1rem">Recent Enquiries</h3>
+        <a href="#" onclick="switchTab('orders');return false" style="font-size:.875rem;color:var(--c-primary);font-weight:600">View all →</a>
+      </div>
+      <div class="table-wrap" style="border:none;border-radius:0">
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Products</th><th>Status</th></tr></thead>
+          <tbody id="ordersBody">
+            <tr><td colspan="3" class="table-empty"><div class="icon">📭</div><p>No enquiries yet</p></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="ordersEmpty" class="hidden" style="text-align:center;padding:32px;color:var(--c-gray-500)">
+        <div style="font-size:2rem;margin-bottom:10px;opacity:.4">📭</div>
+        <p>You haven't submitted any enquiries yet.</p>
+        <a href="#" onclick="switchTab('enquire');return false" class="btn btn-primary btn-sm" style="margin-top:14px">Submit Your First Enquiry</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ NEW ENQUIRY ════════════════════════════════════════════════════ -->
+  <div class="tab-panel hidden" id="tab-enquire">
+    <div class="tab-header">
+      <div>
+        <div class="tab-title">Submit an Enquiry</div>
+        <div class="tab-subtitle">Select products and complete the form — a Salesforce lead is created instantly.</div>
+      </div>
+    </div>
+
+    <form id="enquiryForm" novalidate>
+      <div class="form-section">
+        <div class="form-section-title">📦 Select Products <span class="required">*</span></div>
+        <div class="enquiry-product-grid" id="enquiryProductGrid">
+          <!-- Populated by dashboard.js -->
+        </div>
+        <p class="form-hint">Click the products you are interested in. At least one is required.</p>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">📝 Additional Details</div>
+
+        <div class="form-group">
+          <label class="form-label" for="title">Your Job Title</label>
+          <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Head of Technology" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="annualRevenue">Annual Revenue (USD)</label>
+            <input type="number" id="annualRevenue" name="annualRevenue" class="form-control" placeholder="e.g. 5000000" min="0" />
+            <div class="form-hint">Optional — helps us tailor our proposal</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="numberOfEmployees">Number of Employees</label>
+            <input type="number" id="numberOfEmployees" name="numberOfEmployees" class="form-control" placeholder="e.g. 250" min="1" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="message">Your Message / Requirements</label>
+          <textarea id="message" name="message" class="form-control" rows="4" placeholder="Tell us about your requirements, timeline, or any specific questions…"></textarea>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end">
+        <a href="/products" class="btn btn-secondary">Browse More Products</a>
+        <button type="submit" class="btn btn-primary btn-lg">
+          Submit Enquiry to Salesforce →
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ═══ ORDER HISTORY ══════════════════════════════════════════════════ -->
+  <div class="tab-panel hidden" id="tab-orders">
+    <div class="tab-header">
+      <div>
+        <div class="tab-title">Order History</div>
+        <div class="tab-subtitle">All enquiries you have submitted through the portal.</div>
+      </div>
+      <a href="#" onclick="switchTab('enquire');return false" class="btn btn-primary btn-sm">+ New Enquiry</a>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap" style="border:none;border-radius:0">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Products Enquired</th>
+              <th>Status</th>
+              <th>Message</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody">
+            <tr><td colspan="4" class="table-empty"><div class="icon">📭</div>No enquiries yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="ordersEmpty" class="hidden" style="text-align:center;padding:48px">
+        <div style="font-size:2.5rem;margin-bottom:16px;opacity:.3">📭</div>
+        <h3 style="margin-bottom:8px">No enquiries yet</h3>
+        <p style="color:var(--c-gray-500);margin-bottom:24px">Submit your first product enquiry to get started.</p>
+        <a href="#" onclick="switchTab('enquire');return false" class="btn btn-primary">Submit an Enquiry</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ BANK INFORMATION ════════════════════════════════════════════════ -->
+  <div class="tab-panel hidden" id="tab-bank">
+    <div class="tab-header">
+      <div>
+        <div class="tab-title">Bank Information</div>
+        <div class="tab-subtitle">Securely stored for billing. Account numbers are masked for your protection.</div>
+      </div>
+      <button id="bankEditBtn" class="btn btn-secondary btn-sm hidden">Edit</button>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <!-- Display mode -->
+        <div id="bankDisplay"></div>
+
+        <!-- Edit / Add mode -->
+        <form id="bankForm" novalidate>
+          <div class="alert alert-info">
+            <span class="alert-icon">🔒</span>
+            <span>Your account number is masked — only the last 4 digits will be stored.</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="bankName">Bank Name <span class="required">*</span></label>
+            <input type="text" id="bankName" name="bankName" class="form-control" placeholder="e.g. Bank of America" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="accountHolder">Account Holder Name <span class="required">*</span></label>
+            <input type="text" id="accountHolder" name="accountHolder" class="form-control" placeholder="Full name as on bank account" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="accountNumber">Account Number <span class="required">*</span></label>
+              <input type="text" id="accountNumber" name="accountNumber" class="form-control" placeholder="Enter full account number" required />
+              <div class="form-hint">Only last 4 digits will be saved</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="routingNumber">Routing Number <span class="required">*</span></label>
+              <input type="text" id="routingNumber" name="routingNumber" class="form-control" placeholder="9-digit routing number" required />
+              <div class="form-hint">Only last 4 digits will be saved</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="accountType">Account Type <span class="required">*</span></label>
+            <select id="accountType" name="accountType" class="form-control" required>
+              <option value="">Select account type</option>
+              <option value="checking">Checking</option>
+              <option value="savings">Savings</option>
+              <option value="business">Business</option>
+            </select>
+          </div>
+
+          <div style="display:flex;gap:12px;justify-content:flex-end">
+            <button type="button" data-cancel class="btn btn-secondary hidden">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Bank Information</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PROFILE ════════════════════════════════════════════════════════ -->
+  <div class="tab-panel hidden" id="tab-profile">
+    <div class="tab-header">
+      <div>
+        <div class="tab-title">My Profile</div>
+        <div class="tab-subtitle">Keep your contact details up to date.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <form id="profileForm" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="firstName">First Name <span class="required">*</span></label>
+              <input type="text" id="firstName" name="firstName" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="lastName">Last Name <span class="required">*</span></label>
+              <input type="text" id="lastName" name="lastName" class="form-control" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" id="email" name="email" class="form-control" readonly style="background:var(--c-gray-50);cursor:not-allowed;color:var(--c-gray-500)" />
+            <div class="form-hint">Email address cannot be changed.</div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="company">Company Name</label>
+              <input type="text" id="company" name="company" class="form-control" placeholder="Your company name" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="phone">Phone Number</label>
+              <input type="tel" id="phone" name="phone" class="form-control" placeholder="+1 555 000 0000" />
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CHANGE PASSWORD ════════════════════════════════════════════════ -->
+  <div class="tab-panel hidden" id="tab-password">
+    <div class="tab-header">
+      <div>
+        <div class="tab-title">Change Password</div>
+        <div class="tab-subtitle">Choose a strong password with at least 8 characters.</div>
+      </div>
+    </div>
+
+    <div class="card" style="max-width:480px">
+      <div class="card-body">
+        <form id="passwordForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="currentPassword">Current Password <span class="required">*</span></label>
+            <input type="password" id="currentPassword" name="currentPassword" class="form-control" placeholder="Your current password" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newPassword">New Password <span class="required">*</span></label>
+            <input type="password" id="newPassword" name="newPassword" class="form-control" placeholder="Minimum 8 characters" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="confirmPassword">Confirm New Password <span class="required">*</span></label>
+            <input type="password" id="confirmPassword" name="confirmPassword" class="form-control" placeholder="Repeat your new password" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Update Password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Mobile sidebar toggle -->
+<button class="mobile-sidebar-toggle" onclick="toggleMobileSidebar()" title="Menu">☰</button>
+
+<div class="toast-container"></div>
+<script src="/js/main.js"></script>
+<script src="/js/dashboard.js"></script>
+<script>
+// Mobile sidebar
+function toggleMobileSidebar() {
+  document.getElementById('sidebar').classList.toggle('mobile-open');
+  document.getElementById('sidebarBackdrop').classList.toggle('active');
+}
+function closeMobileSidebar() {
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('sidebarBackdrop').classList.remove('active');
+}
+
+// Quick action / welcome banner tab links
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('[data-tab-link]');
+  if (link) { e.preventDefault(); switchTab(link.dataset.tabLink); }
+});
+</script>
+</body>
+</html>

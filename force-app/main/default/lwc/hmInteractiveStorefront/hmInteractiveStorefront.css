@@ -1,0 +1,259 @@
+.page-shell {
+    --hm-ink: #1f2937;
+    --hm-muted: #6b7280;
+    --hm-border: #e5e7eb;
+    --hm-bg: #f6f7f8;
+    --hm-brand: #1a1a1a;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 1rem;
+    background: var(--hm-bg);
+    color: var(--hm-ink);
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    background: #fff;
+    border: 1px solid var(--hm-border);
+    border-radius: 1rem;
+    padding: 1rem 1.25rem;
+}
+
+.brand-wrap {
+    display: grid;
+    align-items: center;
+}
+
+.brand-logo {
+    height: 44px;
+    width: auto;
+    object-fit: contain;
+}
+
+.brand {
+    margin: 0;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin: 0;
+}
+
+h1 {
+    margin-top: 0.35rem;
+    font-size: 1.5rem;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.cart-pill {
+    font-weight: 700;
+    background: #111827;
+    color: #fff;
+    padding: 0.45rem 0.75rem;
+    border-radius: 999px;
+}
+
+.stepper {
+    margin-top: 1rem;
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.step-chip {
+    background: #fff;
+    border: 1px solid var(--hm-border);
+    border-radius: 999px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.85rem;
+    color: var(--hm-muted);
+}
+
+.step-chip_active {
+    border-color: #111827;
+    color: #111827;
+    font-weight: 700;
+}
+
+.shop-panel,
+.cart-panel,
+.payment-panel,
+.success-panel {
+    margin-top: 1rem;
+    background: #fff;
+    border: 1px solid var(--hm-border);
+    border-radius: 1rem;
+    padding: 1.25rem;
+}
+
+.search-row {
+    max-width: 560px;
+}
+
+.empty-copy {
+    color: var(--hm-muted);
+    margin-top: 1rem;
+}
+
+.grid {
+    margin-top: 1rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.product-card {
+    border: 1px solid var(--hm-border);
+    border-radius: 0.9rem;
+    overflow: hidden;
+}
+
+.product-image {
+    min-height: 280px;
+    width: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.product-content {
+    padding: 1rem;
+}
+
+.category,
+.meta {
+    color: var(--hm-muted);
+    font-size: 0.9rem;
+}
+
+.product-content h2 {
+    margin-top: 0.35rem;
+    font-size: 1.08rem;
+}
+
+.meta {
+    margin-top: 0.35rem;
+}
+
+.price {
+    margin-top: 0.75rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.cart-list {
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.75rem;
+}
+
+.cart-item {
+    border: 1px solid var(--hm-border);
+    border-radius: 0.9rem;
+    padding: 0.9rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.cart-controls {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.summary-box {
+    margin-top: 1rem;
+    border: 1px solid var(--hm-border);
+    border-radius: 0.9rem;
+    padding: 1rem;
+    display: grid;
+    gap: 0.6rem;
+    max-width: 360px;
+}
+
+.summary-box p {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.grand-total {
+    border-top: 1px solid var(--hm-border);
+    padding-top: 0.6rem;
+    font-size: 1.05rem;
+}
+
+.form-grid {
+    margin-top: 1rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.success-panel {
+    text-align: center;
+}
+
+.success-panel p {
+    margin: 0.9rem auto 1rem;
+    max-width: 65ch;
+    color: var(--hm-muted);
+}
+
+.confirmation-card {
+    margin: 0 auto 1rem;
+    max-width: 700px;
+    border: 1px solid var(--hm-border);
+    border-radius: 0.9rem;
+    padding: 1rem;
+    display: grid;
+    gap: 0.6rem;
+    background: #fff;
+}
+
+.confirmation-card p {
+    margin: 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    text-align: left;
+}
+
+@media (max-width: 940px) {
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 680px) {
+    .grid,
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cart-item {
+        flex-direction: column;
+    }
+}

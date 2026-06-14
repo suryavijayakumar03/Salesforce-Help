@@ -1,0 +1,250 @@
+<template>
+    <section class="studio-shell">
+        <header class="topbar">
+            <div class="brand-lockup" title="StreamStudio">
+                <button class="icon-button menu-button" onclick={toggleSidebar} aria-label="Toggle menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <div class="brand-mark">S</div>
+                <div class="brand-name">StreamStudio</div>
+            </div>
+
+            <form class="search-area" onsubmit={handleSearchSubmit}>
+                <input
+                    class="search-input"
+                    type="search"
+                    value={searchTerm}
+                    oninput={handleSearchInput}
+                    placeholder="Search videos, channels, and live streams"
+                    aria-label="Search videos"
+                />
+                <button class="search-button" type="submit" aria-label="Search">
+                    <span class="search-icon"></span>
+                </button>
+                <button class="voice-button" type="button" onclick={startVoiceSearch} aria-label="Voice search">
+                    <span class="mic-icon"></span>
+                </button>
+            </form>
+
+            <div class="account-actions">
+                <button class="outline-action hide-small" type="button" onclick={openUploadPanel}>Create</button>
+                <button class="icon-action" type="button" onclick={openNotifications} aria-label="Notifications">
+                    <span class="bell-icon"></span>
+                    <template if:true={notificationCount}>
+                        <span class="notification-dot">{notificationCount}</span>
+                    </template>
+                </button>
+                <template if:true={isLoggedIn}>
+                    <button class="profile-pill" type="button" onclick={toggleProfileMenu}>
+                        <span class="avatar">{userInitials}</span>
+                        <span class="profile-name">{currentUser.name}</span>
+                    </button>
+                </template>
+                <template if:false={isLoggedIn}>
+                    <button class="signin-button" type="button" onclick={openLogin}>Sign in</button>
+                </template>
+            </div>
+        </header>
+
+        <div class="app-body">
+            <aside class={sidebarClass}>
+                <button class={homeNavClass} data-view="Home" onclick={changeView}>Home</button>
+                <button class={shortsNavClass} data-view="Shorts" onclick={changeView}>Shorts</button>
+                <button class={subscriptionsNavClass} data-view="Subscriptions" onclick={changeView}>Subscriptions</button>
+                <button class={libraryNavClass} data-view="Library" onclick={changeView}>Library</button>
+                <button class={historyNavClass} data-view="History" onclick={changeView}>History</button>
+                <div class="sidebar-divider"></div>
+                <div class="sidebar-heading">Subscriptions</div>
+                <template for:each={followedChannels} for:item="channel">
+                    <button key={channel.id} class="channel-nav" data-channel={channel.name} onclick={filterByChannel}>
+                        <span class="channel-avatar">{channel.initials}</span>
+                        <span>{channel.name}</span>
+                    </button>
+                </template>
+                <template if:false={followedChannels.length}>
+                    <p class="empty-note">Follow channels to fill this list.</p>
+                </template>
+            </aside>
+
+            <main class="content-area">
+                <section class="chip-row" aria-label="Topic filters">
+                    <template for:each={topics} for:item="topic">
+                        <button key={topic.name} class={topic.className} data-topic={topic.name} onclick={selectTopic}>
+                            {topic.name}
+                        </button>
+                    </template>
+                </section>
+
+                <template if:true={showNotice}>
+                    <div class="notice-panel">
+                        <span>{noticeText}</span>
+                        <button type="button" onclick={clearNotice}>Dismiss</button>
+                    </div>
+                </template>
+
+                <template if:true={selectedVideo}>
+                    <section class="watch-layout">
+                        <article class="watch-main">
+                            <div class={playerClass}>
+                                <template if:true={canWatchSelected}>
+                                    <div class="video-stage">
+                                        <div class="play-button"></div>
+                                        <div class="video-title-overlay">{selectedVideo.title}</div>
+                                        <div class="video-progress"><span></span></div>
+                                    </div>
+                                </template>
+                                <template if:false={canWatchSelected}>
+                                    <div class="age-wall">
+                                        <h2>Age verification required</h2>
+                                        <p>This video is marked mature. Sign in and confirm you are 18 or older to continue.</p>
+                                        <button type="button" onclick={openAgeVerification}>Verify age</button>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <div class="watch-meta">
+                                <h1>{selectedVideo.title}</h1>
+                                <div class="watch-stats">{selectedVideo.views} views - {selectedVideo.age}</div>
+                                <div class="watch-actions">
+                                    <button class={likeButtonClass} type="button" onclick={toggleLike}>Like {selectedVideo.likes}</button>
+                                    <button class={saveButtonClass} type="button" onclick={toggleSave}>Save</button>
+                                    <button class="pill-action" type="button" onclick={shareVideo}>Share</button>
+                                </div>
+                            </div>
+
+                            <div class="channel-row">
+                                <span class="large-avatar">{selectedVideo.channelInitials}</span>
+                                <div class="channel-copy">
+                                    <h2>{selectedVideo.channel}</h2>
+                                    <p>{selectedVideo.subscribers} subscribers</p>
+                                </div>
+                                <button class={subscribeButtonClass} data-channel={selectedVideo.channel} onclick={toggleSubscribe}>
+                                    {selectedVideo.subscribeLabel}
+                                </button>
+                                <button class={followButtonClass} data-channel={selectedVideo.channel} onclick={toggleFollow}>
+                                    {selectedVideo.followLabel}
+                                </button>
+                            </div>
+
+                            <section class="comments-panel">
+                                <h2>{commentCount} Comments</h2>
+                                <div class="comment-box">
+                                    <span class="avatar">{userInitialsOrGuest}</span>
+                                    <input type="text" value={draftComment} oninput={handleCommentInput} placeholder="Add a comment" />
+                                    <button type="button" onclick={addComment}>Post</button>
+                                </div>
+                                <template for:each={activeComments} for:item="comment">
+                                    <article key={comment.id} class="comment-item">
+                                        <span class="avatar">{comment.initials}</span>
+                                        <div>
+                                            <strong>{comment.author}</strong>
+                                            <p>{comment.body}</p>
+                                        </div>
+                                    </article>
+                                </template>
+                            </section>
+                        </article>
+
+                        <aside class="up-next">
+                            <h2>Up next</h2>
+                            <template for:each={relatedVideos} for:item="video">
+                                <button key={video.id} class="compact-video" data-id={video.id} onclick={selectVideo}>
+                                    <span class={video.thumbnailClass}>
+                                        <span>{video.duration}</span>
+                                    </span>
+                                    <span class="compact-copy">
+                                        <strong>{video.title}</strong>
+                                        <span>{video.channel}</span>
+                                        <span>{video.views} views</span>
+                                    </span>
+                                </button>
+                            </template>
+                        </aside>
+                    </section>
+                </template>
+
+                <template if:false={selectedVideo}>
+                    <section class="feed-header">
+                        <h1>{feedTitle}</h1>
+                        <p>{feedSubtitle}</p>
+                    </section>
+
+                    <section class="video-grid">
+                        <template for:each={filteredVideos} for:item="video">
+                            <article key={video.id} class="video-card">
+                                <button class={video.thumbnailClass} data-id={video.id} onclick={selectVideo} aria-label={video.title}>
+                                    <template if:true={video.isMature}>
+                                        <span class="mature-badge">18+</span>
+                                    </template>
+                                    <span class="duration-badge">{video.duration}</span>
+                                </button>
+                                <div class="video-info">
+                                    <span class="channel-avatar">{video.channelInitials}</span>
+                                    <div class="video-copy">
+                                        <button class="title-button" data-id={video.id} onclick={selectVideo}>{video.title}</button>
+                                        <button class="channel-link" data-channel={video.channel} onclick={filterByChannel}>{video.channel}</button>
+                                        <div class="meta-line">{video.views} views - {video.age}</div>
+                                        <div class="quick-actions">
+                                            <button class={video.subscribeClass} data-channel={video.channel} onclick={toggleSubscribe}>{video.subscribeLabel}</button>
+                                            <button class={video.followClass} data-channel={video.channel} onclick={toggleFollow}>{video.followLabel}</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                        </template>
+                    </section>
+
+                    <template if:false={filteredVideos.length}>
+                        <section class="empty-state">
+                            <h2>No videos found</h2>
+                            <p>Try a different search or topic.</p>
+                        </section>
+                    </template>
+                </template>
+            </main>
+        </div>
+
+        <template if:true={showLoginModal}>
+            <section class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="login-title">
+                <div class="modal-card auth-card">
+                    <button class="modal-close" type="button" onclick={closeLogin} aria-label="Close">x</button>
+                    <h2 id="login-title">Sign in to StreamStudio</h2>
+                    <p class="modal-copy">Use a Google account or any email address. For mature videos, your date of birth is required.</p>
+                    <button class="google-button" type="button" onclick={loginWithGoogle}>
+                        <span class="google-dot">G</span>
+                        Continue with Google
+                    </button>
+                    <div class="divider"><span>or</span></div>
+                    <label>
+                        Email
+                        <input type="email" value={loginEmail} oninput={handleLoginEmail} placeholder="name@example.com" />
+                    </label>
+                    <label>
+                        Display name
+                        <input type="text" value={loginName} oninput={handleLoginName} placeholder="Your name" />
+                    </label>
+                    <label>
+                        Date of birth
+                        <input type="date" value={birthDate} oninput={handleBirthDate} />
+                    </label>
+                    <button class="primary-button" type="button" onclick={loginWithEmail}>Continue</button>
+                    <template if:true={loginError}>
+                        <p class="form-error">{loginError}</p>
+                    </template>
+                </div>
+            </section>
+        </template>
+
+        <template if:true={showProfileMenu}>
+            <section class="profile-menu">
+                <strong>{currentUser.name}</strong>
+                <span>{currentUser.email}</span>
+                <span>{ageStatus}</span>
+                <button type="button" onclick={openAgeVerification}>Update age verification</button>
+                <button type="button" onclick={logout}>Sign out</button>
+            </section>
+        </template>
+    </section>
+</template>

@@ -1,0 +1,99 @@
+<template>
+    <section class="portal-shell">
+        <div class="portal-header">
+            <div>
+                <p class="eyebrow">Account Directory</p>
+                <h1>Customer Portal</h1>
+            </div>
+            <div class="record-count">{recordSummary}</div>
+        </div>
+
+        <template if:true={isLoading}>
+            <div class="state-panel">Loading customer accounts...</div>
+        </template>
+
+        <template if:true={errorMessage}>
+            <div class="error-panel">{errorMessage}</div>
+        </template>
+
+        <template if:false={isLoading}>
+            <div class="portal-grid">
+                <aside class="selector-panel">
+                    <label class="field-label" for="companySelect">Company Name</label>
+                    <select id="companySelect" class="company-select" value={selectedAccountId} onchange={handleCompanyChange}>
+                        <option value="">Select a company</option>
+                        <template for:each={accountOptions} for:item="account">
+                            <option key={account.value} value={account.value}>{account.label}</option>
+                        </template>
+                    </select>
+
+                    <template if:true={hasAccounts}>
+                        <div class="hint-text">Choose an Account to view its saved customer information.</div>
+                    </template>
+                    <template if:false={hasAccounts}>
+                        <div class="hint-text">No Account records are available.</div>
+                    </template>
+                </aside>
+
+                <main class="details-panel">
+                    <template if:true={selectedAccount}>
+                        <div class="company-heading">
+                            <p class="eyebrow">Selected Company</p>
+                            <h2>{selectedAccount.companyName}</h2>
+                        </div>
+
+                        <div class="details-grid">
+                            <div class="detail-item">
+                                <span>Name</span>
+                                <strong>{selectedAccount.name}</strong>
+                            </div>
+                            <div class="detail-item">
+                                <span>Company</span>
+                                <strong>{selectedAccount.companyName}</strong>
+                            </div>
+                            <div class="detail-item">
+                                <span>Email</span>
+                                <strong>{displayEmail}</strong>
+                            </div>
+                            <div class="detail-item">
+                                <span>Phone</span>
+                                <strong>{displayPhone}</strong>
+                            </div>
+                            <div class="detail-item">
+                                <span>Mobile</span>
+                                <strong>{displayMobile}</strong>
+                            </div>
+                            <div class="detail-item">
+                                <span>Website</span>
+                                <strong>{displayWebsite}</strong>
+                            </div>
+                            <div class="detail-item">
+                                <span>Industry</span>
+                                <strong>{displayIndustry}</strong>
+                            </div>
+                            <div class="detail-item">
+                                <span>Type</span>
+                                <strong>{displayType}</strong>
+                            </div>
+                            <div class="detail-item detail-wide">
+                                <span>Billing Address</span>
+                                <strong>{displayBillingAddress}</strong>
+                            </div>
+                            <div class="detail-item detail-wide">
+                                <span>Shipping Address</span>
+                                <strong>{displayShippingAddress}</strong>
+                            </div>
+                        </div>
+                    </template>
+
+                    <template if:false={selectedAccount}>
+                        <div class="empty-state">
+                            <p class="eyebrow">Waiting for selection</p>
+                            <h2>Select a company to view details</h2>
+                        </div>
+                    </template>
+                </main>
+            </div>
+        </template>
+    </section>
+</template>

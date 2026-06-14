@@ -1,0 +1,48 @@
+<apex:page
+    showHeader="false"
+    sidebar="false"
+    standardStylesheets="false"
+    docType="html-5.0"
+    applyHtmlTag="false"
+    applyBodyTag="false"
+>
+    <html>
+        <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>HM Interactive Storefront</title>
+            <style>
+                html,
+                body {
+                    margin: 0;
+                    padding: 0;
+                    min-height: 100%;
+                    background: #f6f7f8;
+                    font-family: 'Salesforce Sans', Arial, sans-serif;
+                }
+
+                #hm-storefront-root {
+                    min-height: 100vh;
+                }
+            </style>
+            <apex:includeScript value="/lightning/lightning.out.js" />
+        </head>
+        <body>
+            <div id="hm-storefront-root"></div>
+            <script>
+                $Lightning.use(
+                    'c:hmStorefrontApp',
+                    function () {
+                        $Lightning.createComponent(
+                            'c:hmInteractiveStorefront',
+                            {},
+                            'hm-storefront-root',
+                            function () {}
+                        );
+                    },
+                    '{!$Api.Partner_Server_URL_370}'.split('/services')[0]
+                );
+            </script>
+        </body>
+    </html>
+</apex:page>

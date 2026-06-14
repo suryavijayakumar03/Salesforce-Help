@@ -1,0 +1,175 @@
+<apex:page controller="AuthenticationPageController" standardStylesheets="false" applyBodyTag="false">
+<html>
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Authentication</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-login {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-login:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-signup {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-signup:hover {
+            background: #f8f9ff;
+            transform: translateY(-2px);
+        }
+
+        .message {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .message.error {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+
+        .message.success {
+            background: #efe;
+            color: #3c3;
+            border: 1px solid #cfc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Welcome</h1>
+            <p>Sign in to your account or create a new one</p>
+        </div>
+
+        <apex:form id="authForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <apex:inputText id="username" value="{!username}" styleClass="input-field" html-placeholder="Enter your username"/>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <apex:inputSecret id="password" value="{!password}" styleClass="input-field" html-placeholder="Enter your password"/>
+            </div>
+
+            <div class="button-group">
+                <apex:commandButton value="Login" action="{!login}" styleClass="btn btn-login" reRender="authForm"/>
+                <apex:commandButton value="Signup" action="{!signup}" styleClass="btn btn-signup" reRender="authForm"/>
+            </div>
+
+            <apex:outputPanel rendered="{!NOT(ISBLANK(message))}" styleClass="message" layout="block">
+                <apex:outputText value="{!message}"/>
+            </apex:outputPanel>
+
+            <apex:outputPanel rendered="{!NOT(ISBLANK(errorMessage))}" styleClass="message error" layout="block">
+                <apex:outputText value="{!errorMessage}"/>
+            </apex:outputPanel>
+
+            <apex:outputPanel rendered="{!NOT(ISBLANK(successMessage))}" styleClass="message success" layout="block">
+                <apex:outputText value="{!successMessage}"/>
+            </apex:outputPanel>
+        </apex:form>
+    </div>
+</body>
+</html>
+</apex:page>

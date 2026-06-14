@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Products — NexaHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    .products-wrapper { display: grid; grid-template-columns: 1fr 320px; gap: 32px; align-items: start; }
+    .products-left { min-width: 0; }
+    .search-bar { position: relative; margin-bottom: 24px; }
+    .search-bar input { padding-left: 44px; }
+    .search-bar .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--c-gray-300); }
+    .cart-summary h3 { font-size: 1rem; margin-bottom: 16px; }
+    .cart-total { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; font-weight: 700; border-top: 1px solid var(--c-gray-100); }
+    .selected-count { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; background: var(--c-primary); color: white; border-radius: 50%; font-size: .72rem; font-weight: 700; }
+    @media(max-width:900px){ .products-wrapper { grid-template-columns: 1fr; } .cart-summary { position: static; } }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo"><div class="logo-icon">N</div>NexaHub</a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/products" class="active">Products</a>
+    </div>
+    <div class="nav-cta">
+      <a href="/login" class="btn btn-ghost btn-sm" data-auth="guest">Sign In</a>
+      <a href="/register" class="btn btn-primary btn-sm" data-auth="guest">Get Started</a>
+      <a href="/dashboard" class="btn btn-primary btn-sm hidden" data-auth="member">Dashboard</a>
+      <button onclick="logout()" class="btn btn-ghost btn-sm hidden" data-auth="member">Sign Out</button>
+    </div>
+    <button class="nav-toggle"><span></span><span></span><span></span></button>
+  </div>
+  <div class="nav-mobile">
+    <a href="/">Home</a><a href="/products">Products</a>
+    <a href="/login" data-auth="guest">Sign In</a>
+    <a href="/register" data-auth="guest">Register</a>
+    <a href="/dashboard" data-auth="member" class="hidden">Dashboard</a>
+  </div>
+</nav>
+
+<!-- Page header -->
+<div class="page-header">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a> / Products</div>
+    <h1>Our Product Suite</h1>
+    <p>Select the solutions that fit your business — then enquire in seconds.</p>
+  </div>
+</div>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="products-wrapper">
+
+      <!-- Left: product list -->
+      <div class="products-left">
+        <!-- Search -->
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <input id="productSearch" type="text" class="form-control" placeholder="Search products…" />
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-bar">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="software">Software</button>
+          <button class="filter-btn" data-filter="cloud">Cloud</button>
+          <button class="filter-btn" data-filter="analytics">Analytics</button>
+          <button class="filter-btn" data-filter="security">Security</button>
+          <button class="filter-btn" data-filter="ai">AI</button>
+        </div>
+
+        <!-- Grid -->
+        <div class="products-grid" id="productsGrid">
+          <div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--c-gray-500)">Loading products…</div>
+        </div>
+      </div>
+
+      <!-- Right: Cart summary -->
+      <div class="cart-summary" style="position:sticky;top:88px">
+        <h3>
+          Selected Products
+          <span class="selected-count" id="cartCount">0</span>
+        </h3>
+        <div id="cartItems">
+          <div class="cart-empty">No products selected yet.<br>Click a card to select it.</div>
+        </div>
+        <div class="mt-6">
+          <button id="enquireBtn" class="btn btn-primary btn-full" disabled>
+            Enquire About Selected →
+          </button>
+          <p class="text-center text-sm text-muted mt-4">
+            <span data-auth="guest">You'll need to <a href="/login" style="color:var(--c-primary)">sign in</a> to submit an enquiry.</span>
+            <span data-auth="member" class="hidden">Logged in as <strong data-user-name></strong></span>
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section style="padding:48px 0;background:white;border-top:1px solid var(--c-gray-100)">
+  <div class="container text-center">
+    <h2 style="margin-bottom:12px">Need help choosing?</h2>
+    <p style="color:var(--c-gray-500);margin-bottom:28px">Register and submit an enquiry — our team will guide you to the right solution.</p>
+    <a href="/register" class="btn btn-primary btn-lg" data-auth="guest">Create Free Account</a>
+    <a href="/dashboard?tab=enquire" class="btn btn-primary btn-lg hidden" data-auth="member">Go to Enquiry Form</a>
+  </div>
+</section>
+
+<footer class="footer" style="padding:32px 0">
+  <div class="container footer-bottom" style="border-top:none;padding-top:0">
+    <span>© 2026 NexaHub</span>
+    <a href="/">Back to Home</a>
+  </div>
+</footer>
+
+<div class="toast-container"></div>
+<script src="/js/main.js"></script>
+<script src="/js/products.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Customer Portal page for selecting an Account and viewing company contact details.</description>
+    <label>Customer Portal</label>
+    <lwcComponent>customerPortal</lwcComponent>
+    <motif>Custom57: Building Block</motif>
+</CustomTab>

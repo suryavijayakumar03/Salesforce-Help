@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexaHub — Enterprise Customer Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+    .testimonial-card { background: white; border-radius: var(--radius-lg); padding: 28px; border: 1px solid var(--c-gray-100); }
+    .testimonial-stars { color: #f59e0b; font-size: 0.9rem; margin-bottom: 14px; }
+    .testimonial-text { font-size: 0.95rem; line-height: 1.7; color: var(--c-gray-700); margin-bottom: 20px; }
+    .testimonial-author { display: flex; align-items: center; gap: 12px; }
+    .testimonial-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--c-primary), var(--c-accent)); display: grid; place-items: center; color: white; font-weight: 700; font-size: 0.9rem; }
+    .trusted-logos { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 40px; }
+    .trusted-logo { font-size: 1.1rem; font-weight: 700; color: var(--c-gray-300); letter-spacing: -0.02em; }
+    .process-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0; }
+    .process-step { text-align: center; padding: 32px 24px; position: relative; }
+    .process-step::after { content: '→'; position: absolute; right: -16px; top: 44px; font-size: 1.4rem; color: var(--c-gray-300); }
+    .process-step:last-child::after { display: none; }
+    .step-num { width: 52px; height: 52px; border-radius: 50%; background: var(--c-primary); color: white; font-weight: 800; font-size: 1.1rem; display: grid; place-items: center; margin: 0 auto 16px; }
+    .step-title { font-weight: 700; margin-bottom: 8px; }
+    .step-desc  { font-size: 0.875rem; color: var(--c-gray-500); line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+<!-- ── Navigation ─────────────────────────────────────────────────────────── -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      <div class="logo-icon">N</div>
+      NexaHub
+    </a>
+
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/products">Products</a>
+      <a href="#features">Features</a>
+      <a href="#how">How It Works</a>
+    </div>
+
+    <div class="nav-cta">
+      <a href="/login" class="btn btn-ghost btn-sm" data-auth="guest">Sign In</a>
+      <a href="/register" class="btn btn-primary btn-sm" data-auth="guest">Get Started</a>
+      <a href="/dashboard" class="btn btn-primary btn-sm hidden" data-auth="member">Dashboard</a>
+      <button onclick="logout()" class="btn btn-ghost btn-sm hidden" data-auth="member">Sign Out</button>
+    </div>
+
+    <button class="nav-toggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="nav-mobile">
+    <a href="/">Home</a>
+    <a href="/products">Products</a>
+    <a href="/login" data-auth="guest">Sign In</a>
+    <a href="/register" data-auth="guest">Register</a>
+    <a href="/dashboard" data-auth="member" class="hidden">Dashboard</a>
+  </div>
+</nav>
+
+<!-- ── Hero ───────────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-blob hero-blob-1"></div>
+  <div class="hero-blob hero-blob-2"></div>
+
+  <div class="container hero-content">
+    <div class="hero-eyebrow">
+      <span>⚡</span> Trusted by 500+ enterprises worldwide
+    </div>
+    <h1>
+      The smarter way to<br />
+      <span class="gradient-text">grow your business</span>
+    </h1>
+    <p class="hero-sub">
+      Explore our enterprise product suite, submit enquiries directly into Salesforce,
+      and manage your entire relationship with us — all in one portal.
+    </p>
+    <div class="hero-actions">
+      <a href="/products" class="btn btn-primary btn-lg">Explore Products</a>
+      <a href="/register" class="btn btn-lg" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.25);color:white;backdrop-filter:blur(8px)">
+        Create Free Account
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">500+</div><div class="lbl">Enterprise clients</div></div>
+      <div class="hero-stat"><div class="num">99.9%</div><div class="lbl">Uptime guarantee</div></div>
+      <div class="hero-stat"><div class="num">24/7</div><div class="lbl">Expert support</div></div>
+      <div class="hero-stat"><div class="num">$2B+</div><div class="lbl">Revenue generated</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Trusted by ──────────────────────────────────────────────────────────── -->
+<section class="section-sm" style="background:white;border-bottom:1px solid var(--c-gray-100)">
+  <div class="container">
+    <p style="text-align:center;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--c-gray-300);margin-bottom:28px">
+      Trusted by industry leaders
+    </p>
+    <div class="trusted-logos">
+      <span class="trusted-logo">ACME CORP</span>
+      <span class="trusted-logo">NEXATECH</span>
+      <span class="trusted-logo">GLOBALINK</span>
+      <span class="trusted-logo">VERTEX IO</span>
+      <span class="trusted-logo">STRATIX</span>
+      <span class="trusted-logo">BLUEPRINT</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── Features ────────────────────────────────────────────────────────────── -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Why NexaHub</span>
+      <h2>Everything your business needs</h2>
+      <p>From product discovery to seamless Salesforce lead creation — all in one secure, beautiful portal.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#dbeafe;color:var(--c-primary)">🛍️</div>
+        <h3>Curated Product Catalog</h3>
+        <p>Browse our full suite of enterprise solutions. Filter by category, compare features, and select what you need with one click.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#d1fae5;color:var(--c-success)">⚡</div>
+        <h3>Instant Salesforce Leads</h3>
+        <p>Your product enquiry flows directly into our Salesforce CRM as a lead — our sales team gets notified the moment you submit.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#ede9fe;color:var(--c-accent)">🔐</div>
+        <h3>Secure Customer Portal</h3>
+        <p>Register once, return anytime. Your account is protected with bcrypt encryption and JWT-secured sessions.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#ffedd5;color:#ea580c">📋</div>
+        <h3>Full Enquiry History</h3>
+        <p>Every enquiry you submit is recorded in your dashboard. Track lead status, Salesforce IDs, and submission dates.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#fce7f3;color:#be185d">🏦</div>
+        <h3>Bank Information Vault</h3>
+        <p>Securely store your bank details for billing. Account numbers are masked — only the last 4 digits are ever shown.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#ccfbf1;color:#0f766e">📱</div>
+        <h3>Responsive & Fast</h3>
+        <p>Works beautifully on every device — desktop, tablet, and mobile. Zero frameworks, lightning-fast load times.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── How it works ─────────────────────────────────────────────────────────── -->
+<section class="section" id="how" style="background:white">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">How It Works</span>
+      <h2>Up and running in minutes</h2>
+      <p>Four simple steps from browsing to having a dedicated account manager on the phone.</p>
+    </div>
+    <div class="process-steps">
+      <div class="process-step">
+        <div class="step-num">1</div>
+        <div class="step-title">Create Account</div>
+        <div class="step-desc">Register with your name, email, and company details in under 60 seconds.</div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">2</div>
+        <div class="step-title">Browse Products</div>
+        <div class="step-desc">Explore our catalog, filter by category, and select the solutions you need.</div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">3</div>
+        <div class="step-title">Submit Enquiry</div>
+        <div class="step-desc">Fill in a short form and your enquiry is created as a lead in our Salesforce org instantly.</div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">4</div>
+        <div class="step-title">We Get in Touch</div>
+        <div class="step-desc">Your account manager reaches out within 24 hours with a tailored proposal.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Testimonials ─────────────────────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Customer Stories</span>
+      <h2>What our clients say</h2>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"The portal made it incredibly easy to browse and enquire. Our Salesforce team had our lead within seconds of us submitting — the integration is seamless."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">S</div>
+          <div><div style="font-weight:600;font-size:.9rem">Sarah Chen</div><div style="font-size:.8rem;color:var(--c-gray-500)">CTO, Vertex IO</div></div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"We love being able to log back in and see all our previous orders and lead statuses in one place. It's like having a personal account manager available 24/7."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">M</div>
+          <div><div style="font-weight:600;font-size:.9rem">Marcus Rivera</div><div style="font-size:.8rem;color:var(--c-gray-500)">VP Operations, Globalink</div></div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"The security features gave us confidence to store our billing details. The design is clean and professional — exactly what you'd expect from an enterprise solution."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">P</div>
+          <div><div style="font-weight:600;font-size:.9rem">Priya Nair</div><div style="font-size:.8rem;color:var(--c-gray-500)">CFO, Blueprint Inc</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ──────────────────────────────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="cta-banner">
+      <h2>Ready to get started?</h2>
+      <p>Create a free account and submit your first enquiry in under 2 minutes.</p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <a href="/register" class="btn btn-lg" style="background:white;color:var(--c-primary-dark);border-color:white">Create Free Account</a>
+        <a href="/products" class="btn btn-lg btn-secondary" style="background:transparent;border-color:rgba(255,255,255,0.3);color:white">View Products →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ─────────────────────────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo" style="margin-bottom:14px">
+          <div class="logo-icon">N</div>
+          <span style="color:white">NexaHub</span>
+        </div>
+        <p>Enterprise-grade customer portal with Salesforce-native lead management and a secure customer experience.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Products</h4>
+        <ul>
+          <li><a href="/products">All Products</a></li>
+          <li><a href="/products">CRM Suite</a></li>
+          <li><a href="/products">Analytics</a></li>
+          <li><a href="/products">Security</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Portal</h4>
+        <ul>
+          <li><a href="/register">Create Account</a></li>
+          <li><a href="/login">Sign In</a></li>
+          <li><a href="/dashboard">Dashboard</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 NexaHub. All rights reserved.</span>
+      <div style="display:flex;gap:16px">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Cookies</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast-container"></div>
+<script src="/js/main.js"></script>
+</body>
+</html>

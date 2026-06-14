@@ -1,0 +1,192 @@
+<template>
+    <section class="store-shell">
+        <div class="utility-bar">
+            <div class="utility-copy">
+                Free delivery on orders above Rs. 499
+            </div>
+            <div class="utility-links">
+                <span>Become a Seller</span>
+                <span>Customer Care</span>
+                <span>Track Order</span>
+            </div>
+        </div>
+
+        <header class="header">
+            <div class="brand-lockup">
+                <div class="brand-mark">G</div>
+                <div>
+                    <p class="brand-title">GhostKart</p>
+                    <p class="brand-tagline">A marketplace inspired by modern Indian ecommerce</p>
+                </div>
+            </div>
+
+            <div class="search-shell">
+                <lightning-icon
+                    class="search-icon"
+                    icon-name="utility:search"
+                    size="x-small"
+                    alternative-text="Search"
+                ></lightning-icon>
+                <input
+                    class="search-input"
+                    type="search"
+                    placeholder="Search for mobiles, fashion, appliances and more"
+                />
+            </div>
+
+            <div class="header-actions">
+                <button class="action-pill">Login</button>
+                <button class="action-pill action-pill_inverse">Cart</button>
+                <button class="action-pill action-pill_inverse">Wishlist</button>
+            </div>
+        </header>
+
+        <nav class="category-strip">
+            <template for:each={categories} for:item="category">
+                <article key={category.name} class="category-card">
+                    <div class="category-icon">{category.icon}</div>
+                    <p class="category-name">{category.name}</p>
+                    <p class="category-subtitle">{category.subtitle}</p>
+                </article>
+            </template>
+        </nav>
+
+        <section class="hero-grid">
+            <article class="hero-panel">
+                <p class="eyebrow">Big Saving Days</p>
+                <h1>Smart deals, bold banners, and a homepage built like a real marketplace.</h1>
+                <p class="hero-copy">
+                    Showcase campaigns, highlight trust signals, and guide shoppers from discovery to checkout
+                    with a Flipkart-style layout tailored for Salesforce.
+                </p>
+
+                <div class="hero-actions">
+                    <button class="cta cta_primary">Shop Top Offers</button>
+                    <button class="cta cta_secondary">Explore Categories</button>
+                </div>
+
+                <dl class="hero-stats">
+                    <div>
+                        <dt>2.4M+</dt>
+                        <dd>Monthly visitors</dd>
+                    </div>
+                    <div>
+                        <dt>18 min</dt>
+                        <dd>Average session</dd>
+                    </div>
+                    <div>
+                        <dt>4.8/5</dt>
+                        <dd>Shopper satisfaction</dd>
+                    </div>
+                </dl>
+            </article>
+
+            <aside class="hero-sidekick">
+                <div class="promo-card promo-card_flash">
+                    <p class="promo-label">Flash Deal</p>
+                    <h2>Up to 70% off</h2>
+                    <p>Audio, wearables, kitchen tools, and daily essentials refreshed every 4 hours.</p>
+                </div>
+
+                <div class="promo-card promo-card_finance">
+                    <p class="promo-label">Instant Savings</p>
+                    <h2>Bank offers + no-cost EMI</h2>
+                    <p>Surface financing, cashback, and trust badges right where shoppers expect them.</p>
+                </div>
+            </aside>
+        </section>
+
+        <section class="section-block">
+            <div class="section-heading">
+                <div>
+                    <p class="section-kicker">Top Picks</p>
+                    <h2>Trending deals of the day</h2>
+                </div>
+                <button class="link-button">View all offers</button>
+            </div>
+
+            <div class="product-grid product-grid_featured">
+                <template for:each={featuredProducts} for:item="product">
+                    <article key={product.id} class="product-card">
+                        <div class="product-visual" style={product.visualStyle}>
+                            <span class="deal-badge">{product.badge}</span>
+                            <span class="visual-emoji">{product.emoji}</span>
+                        </div>
+                        <div class="product-copy">
+                            <p class="product-category">{product.category}</p>
+                            <h3>{product.name}</h3>
+                            <p class="product-price">{product.price}</p>
+                            <p class="product-meta">{product.offer}</p>
+                        </div>
+                    </article>
+                </template>
+            </div>
+        </section>
+
+        <section class="split-banner">
+            <article class="banner banner_dark">
+                <p class="section-kicker">Electronics Carnival</p>
+                <h2>Upgrade your setup with creator-ready tech.</h2>
+                <p>
+                    Feature seasonal campaigns, gaming launches, laptop drops, and accessory bundles with
+                    high-contrast callouts.
+                </p>
+            </article>
+            <article class="banner banner_warm">
+                <p class="section-kicker">Fashion Rush</p>
+                <h2>Fresh arrivals for every scroll and swipe.</h2>
+                <p>
+                    Promote style edits, festive collections, and limited-time coupon modules in a layout shoppers
+                    already understand.
+                </p>
+            </article>
+        </section>
+
+        <section class="section-block">
+            <div class="section-heading">
+                <div>
+                    <p class="section-kicker">Curated Sections</p>
+                    <h2>Popular storefront zones</h2>
+                </div>
+            </div>
+
+            <div class="mini-grid">
+                <template for:each={storefrontSections} for:item="section">
+                    <article key={section.title} class="mini-card">
+                        <div class="mini-icon">{section.icon}</div>
+                        <h3>{section.title}</h3>
+                        <p>{section.description}</p>
+                    </article>
+                </template>
+            </div>
+        </section>
+
+        <section class="section-block">
+            <div class="section-heading">
+                <div>
+                    <p class="section-kicker">More to Explore</p>
+                    <h2>Everyday essentials and aspirational buys</h2>
+                </div>
+                <button class="link-button">Browse catalogue</button>
+            </div>
+
+            <div class="product-grid product-grid_catalogue">
+                <template for:each={catalogueProducts} for:item="product">
+                    <article key={product.id} class="catalogue-card">
+                        <div class="catalogue-art" style={product.visualStyle}>
+                            <span>{product.emoji}</span>
+                        </div>
+                        <div class="catalogue-copy">
+                            <h3>{product.name}</h3>
+                            <p>{product.description}</p>
+                            <div class="catalogue-footer">
+                                <span class="product-price">{product.price}</span>
+                                <span class="rating-chip">{product.rating}</span>
+                            </div>
+                        </div>
+                    </article>
+                </template>
+            </div>
+        </section>
+    </section>
+</template>

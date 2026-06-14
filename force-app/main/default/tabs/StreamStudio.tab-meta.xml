@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Original video streaming page with search, account sign in UI, age verification, subscriptions, follows, comments, and watch interactions.</description>
+    <label>StreamStudio</label>
+    <lwcComponent>streamStudio</lwcComponent>
+    <motif>Custom39: Telescope</motif>
+</CustomTab>

@@ -1,0 +1,566 @@
+<template>
+    <div class="amazon-shop">
+        <!-- Header Section -->
+        <header class="header">
+            <div class="header-top">
+                <div class="logo">
+                    🛍️ AmazonShop
+                </div>
+
+                <div class="search-container">
+                    <input
+                        type="text"
+                        class="search-input"
+                        placeholder="Search products..."
+                        value={searchTerm}
+                        onchange={handleSearch}
+                    />
+                    <button class="search-btn">Search</button>
+                </div>
+
+                <div class="header-icons">
+                    <button class="icon-btn wishlist-btn" onclick={openCart}>
+                        ❤️ Wishlist
+                        <span class="badge" if:true={wishlist.length}>{wishlist.length}</span>
+                    </button>
+                    <button class="icon-btn cart-btn" onclick={openCart}>
+                        🛒 Cart
+                        <span class="badge">{cartItemsCount}</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Category Navigation -->
+            <nav class="category-nav">
+                <button
+                    class="category-btn"
+                    onclick={resetFilters}
+                >
+                    All Products
+                </button>
+                <template for:each={categories} for:item="category">
+                    <button
+                        key={category}
+                        class="category-btn"
+                        data-category={category}
+                        onclick={handleCategoryToggle}
+                    >
+                        {category}
+                    </button>
+                </template>
+            </nav>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Welcome to AmazonShop</h1>
+                <p>Discover amazing products at unbeatable prices</p>
+                <button class="cta-button">Shop Now</button>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <div class="main-container">
+            <!-- Filters Sidebar -->
+            <aside class={filtersClass}>
+                <div class="filters-header">
+                    <h3>Filters</h3>
+                    <button class="close-filters" onclick={closeFilterDrawer}>✕</button>
+                </div>
+
+                <!-- Price Range Filter -->
+                <div class="filter-section">
+                    <h4>Price Range</h4>
+                    <div class="price-inputs">
+                        <input
+                            type="number"
+                            name="priceMin"
+                            placeholder="Min"
+                            value={filters.priceMin}
+                            onchange={handlePriceChange}
+                            class="price-input"
+                        />
+                        <span>-</span>
+                        <input
+                            type="number"
+                            name="priceMax"
+                            placeholder="Max"
+                            value={filters.priceMax}
+                            onchange={handlePriceChange}
+                            class="price-input"
+                        />
+                    </div>
+                    <div class="price-display">
+                        ${filters.priceMin} - ${filters.priceMax}
+                    </div>
+                </div>
+
+                <!-- Category Filter -->
+                <div class="filter-section">
+                    <h4>Category</h4>
+                    <div class="checkbox-group">
+                        <template for:each={categories} for:item="category">
+                            <label key={category} class="checkbox-label">
+                                <input
+                                    type="checkbox"
+                                    data-category={category}
+                                    onchange={handleCategoryToggle}
+                                />
+                                <span>{category}</span>
+                            </label>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Brand Filter -->
+                <div class="filter-section">
+                    <h4>Brand</h4>
+                    <div class="checkbox-group">
+                        <template for:each={brands} for:item="brand">
+                            <label key={brand} class="checkbox-label">
+                                <input
+                                    type="checkbox"
+                                    data-brand={brand}
+                                    onchange={handleBrandToggle}
+                                />
+                                <span>{brand}</span>
+                            </label>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Rating Filter -->
+                <div class="filter-section">
+                    <h4>Min Rating</h4>
+                    <select class="filter-select" onchange={handleRatingFilter}>
+                        <option value="0">All Ratings</option>
+                        <option value="3">3+ Stars</option>
+                        <option value="4">4+ Stars</option>
+                        <option value="4.5">4.5+ Stars</option>
+                    </select>
+                </div>
+
+                <!-- Stock Filter -->
+                <div class="filter-section">
+                    <h4>Stock</h4>
+                    <label class="checkbox-label">
+                        <input
+                            type="checkbox"
+                            checked={filters.inStockOnly}
+                            onchange={handleStockFilter}
+                        />
+                        <span>In Stock Only</span>
+                    </label>
+                </div>
+
+                <!-- Reset Button -->
+                <button class="reset-btn" onclick={resetFilters}>Reset Filters</button>
+            </aside>
+
+            <!-- Products Section -->
+            <main class="products-section">
+                <!-- Sort Options -->
+                <div class="sort-bar">
+                    <span class="results-count">Showing {filteredProducts.length} products</span>
+                    <select class="sort-select" onchange={handleSortChange}>
+                        <option value="featured">Featured</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="rating">Highest Rated</option>
+                        <option value="newest">Newest</option>
+                    </select>
+                </div>
+
+                <!-- Toggle Filters for Mobile -->
+                <button class="toggle-filters-mobile" onclick={toggleFilterDrawer}>
+                    ☰ Filters
+                </button>
+
+                <!-- Product Grid -->
+                <div class="product-grid">
+                    <template if:true={filteredProducts.length} for:each={filteredProducts} for:item="product">
+                        <div key={product.id} class="product-card">
+                            <div class="product-image">
+                                <span class="emoji">{product.emoji}</span>
+                                <template if:true={product.discount}>
+                                    <div class="discount-badge">-{product.discount}%</div>
+                                </template>
+                                <template if:false={product.inStock}>
+                                    <div class="out-of-stock-overlay">Out of Stock</div>
+                                </template>
+                            </div>
+
+                            <div class="product-info">
+                                <div class="product-category">{product.category}</div>
+                                <h3 class="product-name">{product.name}</h3>
+
+                                <div class="product-rating">
+                                    <span class="stars">⭐ {product.rating}</span>
+                                    <span class="reviews">({product.reviews} reviews)</span>
+                                </div>
+
+                                <div class="product-price">
+                                    <span class="current-price">${product.price.toFixed(2)}</span>
+                                    <template if:true={product.originalPrice}>
+                                        <span class="original-price">${product.originalPrice.toFixed(2)}</span>
+                                    </template>
+                                </div>
+
+                                <div class="product-actions">
+                                    <button
+                                        class="btn btn-primary"
+                                        data-product-id={product.id}
+                                        onclick={addToCart}
+                                    >
+                                        🛒 Add to Cart
+                                    </button>
+
+                                    <button
+                                        class="btn btn-icon"
+                                        data-product-id={product.id}
+                                        onclick={toggleWishlist}
+                                        title="Add to Wishlist"
+                                    >
+                                        ❤️
+                                    </button>
+
+                                    <button
+                                        class="btn btn-icon"
+                                        data-product-id={product.id}
+                                        onclick={addToCompare}
+                                        title="Compare"
+                                    >
+                                        ⚖️
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+
+                    <template if:false={filteredProducts.length}>
+                        <div class="no-products">
+                            <p>No products found. Try adjusting your filters.</p>
+                            <button class="btn btn-secondary" onclick={resetFilters}>Reset Filters</button>
+                        </div>
+                    </template>
+                </div>
+            </main>
+        </div>
+
+        <!-- Shopping Cart Modal -->
+        <template if:true={isCartOpen}>
+            <div class="modal-overlay" onclick={closeCart}></div>
+            <div class="modal cart-modal">
+                <div class="modal-header">
+                    <h2>Shopping Cart ({cartItemsCount})</h2>
+                    <button class="close-btn" onclick={closeCart}>✕</button>
+                </div>
+
+                <div class="modal-body">
+                    <template if:true={cart.length}>
+                        <div class="cart-items">
+                            <template for:each={cart} for:item="item">
+                                <div key={item.id} class="cart-item">
+                                    <div class="cart-item-image">{item.emoji}</div>
+                                    <div class="cart-item-details">
+                                        <h4>{item.name}</h4>
+                                        <p class="cart-item-price">${item.price.toFixed(2)}</p>
+                                    </div>
+                                    <div class="cart-item-quantity">
+                                        <input
+                                            type="number"
+                                            min="1"
+                                            value={item.quantity}
+                                            data-product-id={item.id}
+                                            onchange={updateCartQuantity}
+                                            class="qty-input"
+                                        />
+                                    </div>
+                                    <div class="cart-item-total">
+                                        ${(item.price * item.quantity).toFixed(2)}
+                                    </div>
+                                    <button
+                                        class="btn btn-remove"
+                                        data-product-id={item.id}
+                                        onclick={removeFromCart}
+                                    >
+                                        🗑️
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+
+                        <div class="cart-summary">
+                            <div class="summary-row">
+                                <span>Subtotal:</span>
+                                <span>${cartSubtotal.toFixed(2)}</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Shipping:</span>
+                                <span>{cartShipping === 0 ? 'FREE' : '$' + cartShipping.toFixed(2)}</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Tax (8%):</span>
+                                <span>${cartTax.toFixed(2)}</span>
+                            </div>
+                            <div class="summary-row total">
+                                <span>Total:</span>
+                                <span>${cartTotal.toFixed(2)}</span>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary btn-large" onclick={openCheckout}>
+                            Proceed to Checkout
+                        </button>
+                    </template>
+
+                    <template if:false={cart.length}>
+                        <div class="empty-cart">
+                            <p>Your cart is empty</p>
+                            <button class="btn btn-secondary" onclick={closeCart}>Continue Shopping</button>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+
+        <!-- Checkout Modal -->
+        <template if:true={isCheckoutOpen}>
+            <div class="modal-overlay" onclick={closeCheckout}></div>
+            <div class="modal checkout-modal">
+                <div class="modal-header">
+                    <h2>Checkout</h2>
+                    <button class="close-btn" onclick={closeCheckout}>✕</button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="checkout-container">
+                        <!-- Shipping Info -->
+                        <div class="checkout-section">
+                            <h3>Shipping Information</h3>
+                            <div class="form-group">
+                                <input
+                                    type="text"
+                                    name="firstName"
+                                    placeholder="First Name"
+                                    value={checkoutData.firstName}
+                                    onchange={handleCheckoutInputChange}
+                                    class="form-input"
+                                />
+                            </div>
+                            <div class="form-group">
+                                <input
+                                    type="text"
+                                    name="lastName"
+                                    placeholder="Last Name"
+                                    value={checkoutData.lastName}
+                                    onchange={handleCheckoutInputChange}
+                                    class="form-input"
+                                />
+                            </div>
+                            <div class="form-group">
+                                <input
+                                    type="email"
+                                    name="email"
+                                    placeholder="Email Address"
+                                    value={checkoutData.email}
+                                    onchange={handleCheckoutInputChange}
+                                    class="form-input"
+                                />
+                            </div>
+                            <div class="form-group">
+                                <input
+                                    type="text"
+                                    name="address"
+                                    placeholder="Street Address"
+                                    value={checkoutData.address}
+                                    onchange={handleCheckoutInputChange}
+                                    class="form-input"
+                                />
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <input
+                                        type="text"
+                                        name="city"
+                                        placeholder="City"
+                                        value={checkoutData.city}
+                                        onchange={handleCheckoutInputChange}
+                                        class="form-input"
+                                    />
+                                </div>
+                                <div class="form-group">
+                                    <input
+                                        type="text"
+                                        name="zipCode"
+                                        placeholder="ZIP Code"
+                                        value={checkoutData.zipCode}
+                                        onchange={handleCheckoutInputChange}
+                                        class="form-input"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment Method -->
+                        <div class="checkout-section">
+                            <h3>Payment Method</h3>
+                            <div class="payment-options">
+                                <label class="radio-label">
+                                    <input
+                                        type="radio"
+                                        name="paymentMethod"
+                                        value="credit-card"
+                                        checked={isCreditCardSelected}
+                                        onchange={handlePaymentMethodChange}
+                                    />
+                                    <span>Credit Card</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input
+                                        type="radio"
+                                        name="paymentMethod"
+                                        value="debit-card"
+                                        checked={isDebitCardSelected}
+                                        onchange={handlePaymentMethodChange}
+                                    />
+                                    <span>Debit Card</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input
+                                        type="radio"
+                                        name="paymentMethod"
+                                        value="paypal"
+                                        checked={isPayPalSelected}
+                                        onchange={handlePaymentMethodChange}
+                                    />
+                                    <span>PayPal</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Order Summary -->
+                        <div class="checkout-section">
+                            <h3>Order Summary</h3>
+                            <div class="cart-summary">
+                                <div class="summary-row">
+                                    <span>Subtotal:</span>
+                                    <span>${cartSubtotal.toFixed(2)}</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Shipping:</span>
+                                    <span>{cartShipping === 0 ? 'FREE' : '$' + cartShipping.toFixed(2)}</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Tax (8%):</span>
+                                    <span>${cartTax.toFixed(2)}</span>
+                                </div>
+                                <div class="summary-row total">
+                                    <span>Total:</span>
+                                    <span>${cartTotal.toFixed(2)}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Success Message -->
+                        <template if:true={showSuccessMessage}>
+                            <div class="success-message">
+                                ✅ {successMessage}
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick={closeCheckout}>Cancel</button>
+                    <button class="btn btn-primary btn-large" onclick={placeOrder}>Place Order</button>
+                </div>
+            </div>
+        </template>
+
+        <!-- Comparison Modal -->
+        <template if:true={isCompareOpen}>
+            <div class="modal-overlay" onclick={closeCompare}></div>
+            <div class="modal compare-modal">
+                <div class="modal-header">
+                    <h2>Product Comparison</h2>
+                    <button class="close-btn" onclick={closeCompare}>✕</button>
+                </div>
+
+                <div class="modal-body">
+                    <template if:true={compareList.length}>
+                        <div class="comparison-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Property</th>
+                                        <template for:each={compareList} for:item="product">
+                                            <th key={product.id}>
+                                                <button
+                                                    class="btn btn-remove-small"
+                                                    data-product-id={product.id}
+                                                    onclick={removeFromCompare}
+                                                >
+                                                    ✕
+                                                </button>
+                                                {product.emoji}
+                                            </th>
+                                        </template>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Name</strong></td>
+                                        <template for:each={compareList} for:item="product">
+                                            <td key={product.id}>{product.name}</td>
+                                        </template>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Brand</strong></td>
+                                        <template for:each={compareList} for:item="product">
+                                            <td key={product.id}>{product.brand}</td>
+                                        </template>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Price</strong></td>
+                                        <template for:each={compareList} for:item="product">
+                                            <td key={product.id}>${product.price.toFixed(2)}</td>
+                                        </template>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Rating</strong></td>
+                                        <template for:each={compareList} for:item="product">
+                                            <td key={product.id}>⭐ {product.rating}</td>
+                                        </template>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>In Stock</strong></td>
+                                        <template for:each={compareList} for:item="product">
+                                            <td key={product.id}>{product.inStock ? '✅ Yes' : '❌ No'}</td>
+                                        </template>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+
+                    <template if:false={compareList.length}>
+                        <div class="no-comparison">
+                            <p>No products selected for comparison</p>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+
+        <!-- Floating Compare Button -->
+        <template if:true={hasCompareItems}>
+            <div class="floating-compare">
+                <button class="btn btn-primary" onclick={openCompare}>
+                    ⚖️ Compare ({compareList.length})
+                </button>
+            </div>
+        </template>
+    </div>
+</template>

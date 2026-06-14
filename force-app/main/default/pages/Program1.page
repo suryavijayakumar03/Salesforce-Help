@@ -1,0 +1,9 @@
+<apex:page standardController="Lead">
+    <apex:form >
+<!-- Begin Default Content REMOVE THIS -->
+<h1>Congratulations</h1>
+Hi Surya, it's a great start.
+<apex:inputField label="Status" value="{!Lead.Status}"></apex:inputField>
+<!-- End Default Content REMOVE THIS -->
+</apex:form>
+</apex:page>

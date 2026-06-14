@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Actual_Hours__c</fullName>
+    <description>Actual hours of this topic</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Actual hours of this topic</inlineHelpText>
+    <label>Actual Hours</label>
+    <summarizedField>Topics_Detail__c.Actual_Hours__c</summarizedField>
+    <summaryForeignKey>Topics_Detail__c.Topics__c</summaryForeignKey>
+    <summaryOperation>sum</summaryOperation>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>

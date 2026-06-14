@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//usr/local/bin/**)",
+      "Read(//opt/homebrew/**)",
+      "Read(//Users/suryavijayakumar/.nvm/**)",
+      "Bash(command -v nvm)",
+      "Read(//usr/local/**)",
+      "Read(//usr/**)",
+      "Read(//opt/**)",
+      "Read(//System/Volumes/Data/home/**)",
+      "Read(//Users/suryavijayakumar/n/**)",
+      "Read(//Users/suryavijayakumar/.volta/**)",
+      "Bash(timeout 5 /usr/local/lib/sf/bin/node server.js)",
+      "Bash(/usr/local/lib/sf/bin/node -e ' *)",
+      "Bash(chmod +x \"/Users/suryavijayakumar/Documents/Visual Studio Code Projects/Helps to learn development/Learn Development Now/customer-portal/start.sh\")"
+    ]
+  }
+}

@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  leadsCreated Lead[] @relation("LeadCreatedBy")
+  leadsUpdated Lead[] @relation("LeadUpdatedBy")
+}
+
+model Lead {
+  id             String   @id @default(uuid()) @db.Uuid
+  firstName      String?
+  lastName       String
+  company        String
+  email          String?
+  phone          String?
+  leadSource     String?
+  status         String   @default("New")
+  industry       String?
+  address        String?
+  convertedAt    DateTime?
+  convertedAccountId String? @unique @db.Uuid
+  convertedContactId String? @unique @db.Uuid
+  convertedOpportunityId String? @unique @db.Uuid
+  createdById    String?  @db.Uuid
+  updatedById    String?  @db.Uuid
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  deletedAt      DateTime?
+  createdBy      User?    @relation("LeadCreatedBy", fields: [createdById], references: [id])
+  updatedBy      User?    @relation("LeadUpdatedBy", fields: [updatedById], references: [id])
+  convertedAccount Account? @relation("LeadConvertedAccount", fields: [convertedAccountId], references: [id])
+  convertedContact Contact? @relation("LeadConvertedContact", fields: [convertedContactId], references: [id])
+  convertedOpportunity Opportunity? @relation("LeadConvertedOpportunity", fields: [convertedOpportunityId], references: [id])
+  sourceAccounts Account[] @relation("OriginalLeadAccount")
+  sourceContacts Contact[] @relation("OriginalLeadContact")
+  sourceOpportunities Opportunity[] @relation("OriginalLeadOpportunity")
+
+  @@index([deletedAt])
+  @@index([status])
+}
+
+model Account {
+  id             String   @id @default(uuid()) @db.Uuid
+  name           String
+  industry       String?
+  website        String?
+  phone          String?
+  billingAddress String?
+  type           String?
+  originalLeadId String?  @unique @db.Uuid
+  createdById    String?  @db.Uuid
+  updatedById    String?  @db.Uuid
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  deletedAt      DateTime?
+  contacts       Contact[]
+  opportunities  Opportunity[]
+  sourceLead      Lead? @relation("LeadConvertedAccount")
+  originalLead    Lead? @relation("OriginalLeadAccount", fields: [originalLeadId], references: [id])
+
+  @@index([deletedAt])
+}
+
+model Contact {
+  id             String   @id @default(uuid()) @db.Uuid
+  firstName      String?
+  lastName       String
+  email          String?
+  phone          String?
+  title          String?
+  department     String?
+  accountId      String?  @db.Uuid
+  originalLeadId String?  @unique @db.Uuid
+  createdById    String?  @db.Uuid
+  updatedById    String?  @db.Uuid
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  deletedAt      DateTime?
+  account        Account? @relation(fields: [accountId], references: [id])
+  sourceLead     Lead? @relation("LeadConvertedContact")
+  originalLead   Lead? @relation("OriginalLeadContact", fields: [originalLeadId], references: [id])
+
+  @@index([deletedAt])
+  @@index([accountId])
+}
+
+model Opportunity {
+  id             String   @id @default(uuid()) @db.Uuid
+  name           String
+  stage          String   @default("Prospecting")
+  amount         Decimal  @default(0) @db.Decimal(12, 2)
+  closeDate      DateTime?
+  accountId      String?  @db.Uuid
+  description    String?
+  originalLeadId String?  @unique @db.Uuid
+  createdById    String?  @db.Uuid
+  updatedById    String?  @db.Uuid
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  deletedAt      DateTime?
+  account        Account? @relation(fields: [accountId], references: [id])
+  sourceLead     Lead? @relation("LeadConvertedOpportunity")
+  originalLead   Lead? @relation("OriginalLeadOpportunity", fields: [originalLeadId], references: [id])
+
+  @@index([deletedAt])
+  @@index([accountId])
+  @@index([stage])
+}

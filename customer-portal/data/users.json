@@ -1,0 +1,32 @@
+[
+  {
+    "id": "883d5afd-c2d8-4c13-a1a1-e4678aa27ba6",
+    "firstName": "Surya",
+    "lastName": "Vijayakumar",
+    "email": "suryavijayakumar03@gmail.com",
+    "password": "$2a$12$SIukjgBOyRazAQUdvTKQeucqcwwUymXBO1Pi4T5dDwoIghWMPyfry",
+    "company": "Zuora",
+    "phone": "+919790875018",
+    "createdAt": "2026-05-01T11:13:46.641Z"
+  },
+  {
+    "id": "cd5f4f31-554d-4096-a422-ad74ecb3e249",
+    "firstName": "V",
+    "lastName": "PADMAPRIYA",
+    "email": "padmapriyavasudev.btech@gmail.com",
+    "password": "$2a$12$Kxp8gwTLcUMeXhFMozZNQennaQbUsd/L2NeG1B0nFw2E65iujvP6S",
+    "company": "Zuora",
+    "phone": "suryavijayakumar03@gmail.com",
+    "createdAt": "2026-05-01T11:27:04.554Z"
+  },
+  {
+    "id": "f54cb57c-d751-4f2c-bf3d-2e69aea366e5",
+    "firstName": "Surya",
+    "lastName": "V",
+    "email": "suryavijayakumar03@gmail.comm",
+    "password": "$2a$12$SGeNAZnGAmIGxP/s22lIeergJFxUvP6ypAqaGadz4A0jickx1C5ki",
+    "company": "Zuora",
+    "phone": "suryavijayakumar03@gmail.com",
+    "createdAt": "2026-05-01T11:35:51.242Z"
+  }
+]
